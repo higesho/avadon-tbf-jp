@@ -146,7 +146,7 @@
 },
 {
 "en": "Charm",
-"ja": "お守り",
+"ja": "魅了",
 "keep": true
 },
 {
@@ -192,6 +192,71 @@
 {
 "en": "Hanvar",
 "ja": "ハンヴァー",
+"keep": true
+},
+{
+"en": "Amethyst Scarab",
+"ja": "紫水晶のスカラベ",
+"keep": true
+},
+{
+"en": "Avenger's Greaves",
+"ja": "復讐者の脛当て",
+"keep": true
+},
+{
+"en": "Belda's Greaves",
+"ja": "ベルダの脛当て",
+"keep": true
+},
+{
+"en": "Breastplate of the Anvil",
+"ja": "金床の胸当て",
+"keep": true
+},
+{
+"en": "Enchanted Anvil",
+"ja": "魔法の金床",
+"keep": true
+},
+{
+"en": "Ghost of Moritz'Kri",
+"ja": "モリッツ・クリの霊",
+"keep": true
+},
+{
+"en": "Melisande's Basilisk",
+"ja": "バジリスク",
+"keep": true
+},
+{
+"en": "Melisande's Drake",
+"ja": "ドレイク",
+"keep": true
+},
+{
+"en": "Plate",
+"ja": "皿",
+"keep": true
+},
+{
+"en": "Scales",
+"ja": "天秤",
+"keep": true
+},
+{
+"en": "Tender Melisande",
+"ja": "飼育係のメリザンド",
+"keep": true
+},
+{
+"en": "Wind",
+"ja": "風",
+"keep": true
+},
+{
+"en": "Second Wind",
+"ja": "セカンドウインド",
 "keep": true
 }
 ]

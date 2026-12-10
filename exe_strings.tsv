@@ -70,7 +70,7 @@ va	sink	refs	english	japanese
 0x5a66d8	sprintf	1	 is sprayed by acid from the wound.	は傷口から酸を浴びた。
 0x5a66fc	sprintf	1	 is sprayed by venom from the wound.	は傷口から毒液を浴びた。
 0x5a6724	sprintf	1	 loses control after touching this foe.	はこの敵に触れて制御を失った。
-0x5a674c	sprintf	1	 is filled with terror after striking the blow.	は一撃を受けて恐怖に駆られた。
+0x5a674c	sprintf	1	 is filled with terror after striking the blow.	は一撃を放った後、恐怖に駆られた。
 0x5a677c	sprintf	1	 feels weaker after the blow lands.	は一撃を受けて弱体化した。
 0x5a67a0	sprintf	1	 is wounded by spines.	はトゲで傷ついた。
 0x5a67b8	sprintf	1	 is frozen in place.	はその場で凍りついた。

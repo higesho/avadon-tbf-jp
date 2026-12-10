@@ -1497,7 +1497,7 @@
 },
 {
 "en": "Charm",
-"ja": "お守り",
+"ja": "魅了",
 "keep": true,
 "cat": "term in text"
 },
@@ -1738,7 +1738,7 @@
 },
 {
 "en": "Tender Melisande",
-"ja": "優しいメリザンド",
+"ja": "飼育係のメリザンド",
 "keep": true,
 "cat": "creature/person",
 "max_bytes": 19
@@ -3889,7 +3889,7 @@
 },
 {
 "en": "Melisande's Basilisk",
-"ja": "メリザンドの獣",
+"ja": "バジリスク",
 "keep": true,
 "cat": "creature/person",
 "max_bytes": 19
@@ -4207,7 +4207,7 @@
 },
 {
 "en": "Scales",
-"ja": "鱗",
+"ja": "天秤",
 "keep": true,
 "cat": "item/object",
 "max_bytes": 19
@@ -4241,7 +4241,7 @@
 },
 {
 "en": "Second Wind",
-"ja": "第二の風",
+"ja": "セカンドウインド",
 "keep": true,
 "cat": "ability/skill",
 "max_bytes": 19
@@ -4857,7 +4857,7 @@
 },
 {
 "en": "Amethyst Scarab",
-"ja": "紫水晶の甲虫",
+"ja": "紫水晶のスカラベ",
 "keep": true,
 "cat": "item",
 "max_bytes": 25
@@ -5072,7 +5072,7 @@
 },
 {
 "en": "Avenger's Greaves",
-"ja": "復讐者のすね当て",
+"ja": "復讐者の脛当て",
 "keep": true,
 "cat": "item",
 "max_bytes": 25
@@ -5249,7 +5249,7 @@
 },
 {
 "en": "Belda's Greaves",
-"ja": "ベルダのすね当て",
+"ja": "ベルダの脛当て",
 "keep": true,
 "cat": "item",
 "max_bytes": 25
@@ -5548,7 +5548,7 @@
 },
 {
 "en": "Breastplate of the Anvil",
-"ja": "鉄床の胸当て",
+"ja": "金床の胸当て",
 "keep": true,
 "cat": "item",
 "max_bytes": 25
@@ -6799,7 +6799,7 @@
 },
 {
 "en": "Enchanted Anvil",
-"ja": "魔法の鉄床",
+"ja": "魔法の金床",
 "keep": true,
 "cat": "object",
 "max_bytes": 19
@@ -7149,7 +7149,7 @@
 },
 {
 "en": "Ghost of Moritz'Kri",
-"ja": "モリッツクリの霊",
+"ja": "モリッツ・クリの霊",
 "keep": true,
 "cat": "creature/person",
 "max_bytes": 19
@@ -8377,7 +8377,7 @@
 },
 {
 "en": "Melisande's Drake",
-"ja": "メリザンドの飛竜",
+"ja": "ドレイク",
 "keep": true,
 "cat": "creature/person",
 "max_bytes": 19
@@ -8825,7 +8825,7 @@
 },
 {
 "en": "Plate",
-"ja": "板金鎧",
+"ja": "皿",
 "keep": true,
 "cat": "item",
 "max_bytes": 25
