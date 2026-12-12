@@ -3,6 +3,7 @@
 usage:
     python -I build_scripts.py ORIG_SCRIPTS_DIR TRANS_DIR GAME_SCRIPTS_DIR [--dry-run]
         [--no-names] [--no-body] [--only-names=FILE_PREFIX ...]   (for bisecting problems)
+        [--ref=STEAM_ORIG_SCRIPTS_DIR]   (when ORIG_SCRIPTS_DIR is the GOG build's)
 
 Translations come from
   * TRANS_DIR/ja/<file>__NN.json   {"<literal index>": "訳", ...}   (body text)
@@ -29,6 +30,10 @@ def main(argv):
     no_names = '--no-names' in argv
     no_body = '--no-body' in argv
     only = [a.split('=', 1)[1] for a in argv if a.startswith('--only-names=')]
+    # --ref=DIR: the original scripts the translations were made for (the Steam build).
+    # Needed when ORIG_SCRIPTS_DIR is another build (GOG): body translations are numbered
+    # by literal, so one is used only where the literal is the same as in DIR.
+    ref = ([a.split('=', 1)[1] for a in argv if a.startswith('--ref=')] or [None])[0]
     args = [a for a in argv if not a.startswith('--')]
     if len(args) != 3:
         print(__doc__)
@@ -57,18 +62,25 @@ def main(argv):
                 names[t['en']] = t['ja']
 
     problems = []
-    n_files = n_lit = n_body = n_name = 0
+    n_files = n_lit = n_body = n_name = n_ref_skip = 0
     for fn in sorted(os.listdir(orig)):
         if not fn.lower().endswith('.txt'):
             continue
         base = fn[:-4]
         data = open(os.path.join(orig, fn), 'rb').read()
         tr = body.get(base, {})
+        ref_lits = None
+        if ref:
+            rp = os.path.join(ref, fn)
+            ref_lits = [x[2] for x in extract.literals(open(rp, 'rb').read())] if os.path.exists(rp) else []
         out, pos = [], 0
         for idx, (s, e, b, kind, _c, _st) in enumerate(extract.literals(data)):
             n_lit += 1
             en = extract.decode(b)
             ja = None if no_body else tr.get(idx)
+            if ja is not None and ref_lits is not None and (idx >= len(ref_lits) or ref_lits[idx] != b):
+                n_ref_skip += 1
+                ja = None
             if ja is not None:
                 n_body += 1
             elif (kind in NAME_KINDS and en.strip() in names and not no_names
@@ -101,7 +113,8 @@ def main(argv):
         n_files += 1
     for p in problems:
         print(p)
-    print(f'{n_files} files, {n_lit} literals: body {n_body}, names {n_name} translated; {len(problems)} problems')
+    print(f'{n_files} files, {n_lit} literals: body {n_body}, names {n_name} translated; {len(problems)} problems'
+          + (f'; {n_ref_skip} left English (differ from --ref)' if ref else ''))
     return 1 if problems else 0
 
 

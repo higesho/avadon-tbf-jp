@@ -48,6 +48,10 @@ SINKS = {
 INTERNAL_RE = re.compile(r'DEBUG|called prematurely|NULL |nonexist|Report this message|^Error[: ]|^ERROR|'
                          r'script failure|Tried to |given to ability engine|out of range|Couldn.t (find|load) (graphic|pict)|'
                          r'Avadon Files/|Steam|\n$', re.I)
+OTHER_BUILD_STRINGS = [
+    (0x5ae778, 'Registered Copy. Thank you!|v1.0, Copyright 2011, Spiderweb Software, All Rights Reserved'),
+    (0x5ae7d8, 'Unregistered Copy.|v1.0, Copyright 2011, Spiderweb Software, All Rights Reserved'),
+]
 # .rdata range of the game's own strings (before: CRT/zlib/libtiff/CxImage, after: PTK library)
 GAME_LO, GAME_HI = 0x5a5d80, 0x5b06f8
 # library / internal ranges of .rdata that are not game UI (CxImage, libtiff, CRT ...)
@@ -160,6 +164,10 @@ def main(argv):
     for va in (0x5cef68, 0x5cef7c, 0x5cef90, 0x5cefa4):
         name = img[va - base:img.find(b'\0', va - base)].decode('ascii')
         rows.append('0x%06x\tinplace20\t0\t%s\t' % (va, name))
+    # strings that only the GOG build (v1.0, 2011) has: its title-screen copyright line
+    # (the Steam build has "v1.0s2, Copyright 2011-2, ..." instead). VAs are the GOG build's.
+    for va, s in OTHER_BUILD_STRINGS:
+        rows.append('0x%06x\tother_build\t1\t%s\t' % (va, s))
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('va\tsink\trefs\tenglish\tjapanese\n')
         f.write('\n'.join(rows) + '\n')

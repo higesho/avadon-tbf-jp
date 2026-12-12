@@ -1,6 +1,6 @@
 # Avadon: The Black Fortress 日本語化パッチ
 
-Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版）を日本語で遊べるようにする非公式パッチです。会話・本・アイテム・画面の文字・地名まで、ゲーム内のほぼすべての文章を日本語にします。
+Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版・GOG 版）を日本語で遊べるようにする非公式パッチです。会話・本・アイテム・画面の文字・地名まで、ゲーム内のほぼすべての文章を日本語にします。
 
 - **紹介ページ**: https://higesho.github.io/avadon-tbf-jp/
 - **ダウンロード**: [Releases](https://github.com/higesho/avadon-tbf-jp/releases/latest) の `AvadonTBF_JP_<版>.zip`
@@ -13,7 +13,7 @@ Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版）を日�
 
 ゲームの元のファイルは書き換えません。元に戻すときは、コピーしたファイルとフォルダを削除します。詳しくは ZIP 内の `avadon_jp/README.txt` か紹介ページを見てください。
 
-動作確認は Steam 版（Windows）で行っています。GOG 版など他のストアの版は未確認です（対応できない版では日本語化を自動で止め、英語のまま起動します）。
+動作確認は Steam 版と GOG 版（Windows）で行っています。Humble 版など他のストアの版は未確認です（対応できない版では日本語化を自動で止め、英語のまま起動します）。
 
 ## 翻訳の規模
 | 対象 | 件数 |

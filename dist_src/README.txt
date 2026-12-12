@@ -1,15 +1,15 @@
 Avadon: The Black Fortress 日本語化パッチ __VERSION__
 ==========================================================
 
-Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版）を日本語で遊べるようにする非公式パッチです。
+Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版・GOG 版）を日本語で遊べるようにする非公式パッチです。
 会話・本・クエスト・アイテム名・画面の文字・地名など、ゲーム内のほぼすべての文章を日本語にします。
 
 紹介ページ: __PAGE_URL__
 
 
 ■ 対応しているゲーム
-  Steam 版 Avadon: The Black Fortress（アプリ番号 112100）で動作を確認しています。
-  GOG 版・Humble 版など他のストアの版でも動くように作ってありますが、動作は未確認です。
+  Steam 版（アプリ番号 112100）と GOG 版で動作を確認しています。
+  Humble 版など他のストアの版でも動くように作ってありますが、動作は未確認です。
   対応できない版では日本語化を自動で止め、英語のまま普通に起動します。
   他のストアの版で試した方は、動いたかどうかを avadon_jp\avadon_jp.log を添えて GitHub の Issues でお知らせください。
 
@@ -17,9 +17,10 @@ Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版）を日�
 ■ インストール
   ZIP の中身（dsound.dll、avadon_jp.ini、avadon_jp フォルダ）を、ゲームのフォルダ
   （Avadon.exe があるフォルダ）にそのままコピーするだけです。
-  ゲームのフォルダは、Steam でゲームを右クリック →「管理」→「ローカルファイルを閲覧」で開けます。
+  ゲームのフォルダは、Steam 版ならゲームを右クリック →「管理」→「ローカルファイルを閲覧」で、
+  GOG 版なら GOG GALAXY のゲーム画面で、設定ボタン →「Manage installation」→「Show folder」で開けます。
 
-  あとは Steam からゲームを起動してください。
+  あとはいつもどおりゲームを起動してください。
   初回の起動時に、お手元のゲームのファイルから日本語版のデータを作り、avadon_jp\cache フォルダに保存します。
   ゲームの元のファイルは書き換えません。
 
@@ -37,7 +38,7 @@ Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版）を日�
 ■ うまく動かないとき
   ・英語のままの場合: avadon_jp\avadon_jp.log を開き、「not translated」と出ていないか確認してください。
     ゲームのファイルが元と違う（更新された、別のMODで変更されている）と、そのファイルは英語のままになります。
-    Steam の「ゲームファイルの整合性を確認」を実行すると直ることがあります。
+    Steam の「ゲームファイルの整合性を確認」（GOG GALAXY では「Manage installation」→「Verify / Repair」）を実行すると直ることがあります。
   ・英語のまま起動する場合は、avadon_jp\avadon_jp.log に「not supported」と出ていないか確認してください。
     お使いの Avadon.exe に対応できなかったことを示します（ゲームの更新や、他のストアの版など）。
   ・起動時の設定ダイアログ（画面モードの選択）は、Windows の都合で英語のままです。
@@ -51,6 +52,8 @@ Spiderweb Software の RPG「Avadon: The Black Fortress」（Steam 版）を日�
 
 
 ■ 更新履歴
+  v0.9.3（2026-12-12）
+    GOG 版に対応しました（GOG 版でも、画面の文字・キャラクター作成画面の職業名・すべての会話が日本語になります）。Steam 版の内容は前の版と同じです。
   v0.9.2（2026-12-11）
     訳文を原文と一文ずつ突き合わせて見直し、約 120 か所を直しました。意味の取り違え（"I will not be judged by you"、"You expected no less"、"He commands no fear"、"Or flee in terror" など）、抜けていた文、人物の口調の食い違い（シマとセヴィリンの一人称など）、名前と用語の表記ゆれ（飼育係のメリザンド、ワンド、亡霊、鎧など）が主な内容です。雑貨の Plate／Scales は「皿」「天秤」に、技の Second Wind は「セカンドウインド」に直しました。口調表と用語集も見直しました。
   v0.9.1（2026-11-24）

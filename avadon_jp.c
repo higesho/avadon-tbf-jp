@@ -944,16 +944,23 @@ static int reloc_refs(DWORD ptr)
     return n;
 }
 
-// Returns the RVA of a whole NUL-terminated occurrence of s in the data sections with
-// exactly `refs` references (refs < 0: any number above zero) that is not in used[].
-static DWORD find_string_rva(const char *s, int refs, const DWORD *used, int nUsed)
+// Returns the RVA of a whole NUL-terminated occurrence of s in the data sections that is
+// not in used[]:
+//  * field > 0 (a fixed-size char array in .data, e.g. one row of char names[4][20]):
+//    the only occurrence in a writable section that is padded with zeros to `field`
+//    bytes (the byte before it may belong to the previous array or variable);
+//  * otherwise one with exactly `refs` references (refs < 0: any number above zero). If
+//    none has that count (other builds may refer to the same text from more or fewer
+//    places), the only referenced occurrence is taken.
+static DWORD find_string_rva(const char *s, int refs, int field, const DWORD *used, int nUsed)
 {
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)g_base;
     IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(g_base + dos->e_lfanew);
     IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
     size_t len = strlen(s);
-    int i, j, r;
-    if (!len)
+    int i, j, r, k = 0, candidates = 0;
+    DWORD candidate = 0;
+    if (!len || (field > 0 && (int)len >= field))
         return 0;
     if (!g_relocTargets)
         build_reloc_targets();
@@ -962,21 +969,41 @@ static DWORD find_string_rva(const char *s, int refs, const DWORD *used, int nUs
         BYTE *a, *p, *end;
         if ((sec[i].Characteristics & IMAGE_SCN_CNT_CODE) || !(sec[i].Characteristics & IMAGE_SCN_CNT_INITIALIZED_DATA))
             continue;
+        if (field > 0 && !(sec[i].Characteristics & IMAGE_SCN_MEM_WRITE))
+            continue;
         a = g_base + sec[i].VirtualAddress;
         end = a + min(sec[i].Misc.VirtualSize, sec[i].SizeOfRawData);
-        for (p = a; p + len < end; p++)
-            if (*p == (BYTE)s[0] && (p == a || p[-1] == 0) && p[len] == 0 && memcmp(p, s, len) == 0)
+        for (p = a; p + (field > 0 ? (size_t)field : len) < end; p++)
+            if (*p == (BYTE)s[0] && (field > 0 || p == a || p[-1] == 0) && p[len] == 0 && memcmp(p, s, len) == 0)
             {
                 DWORD rva = (DWORD)(p - g_base);
                 r = reloc_refs((DWORD)p);
                 for (j = 0; j < nUsed && used[j] != rva; j++)
                     ;
-                if (j == nUsed && (refs < 0 ? r > 0 : r == refs))
-                    return rva;
+                if (j == nUsed && field > 0)
+                {
+                    for (k = (int)len; k < field && p[k] == 0; k++)
+                        ;
+                    if (k == field)
+                    {
+                        candidates++;
+                        candidate = rva;
+                    }
+                }
+                else if (j == nUsed)
+                {
+                    if (refs < 0 ? r > 0 : r == refs)
+                        return rva;
+                    if (r > 0)
+                    {
+                        candidates++;
+                        candidate = rva;
+                    }
+                }
                 p += len;
             }
     }
-    return 0;
+    return candidates == 1 ? candidate : 0;
 }
 
 static void load_exe_strings(const char *dir)
@@ -1040,7 +1067,8 @@ static void load_exe_strings(const char *dir)
             // not at the Steam build's address: look for the same text elsewhere
             char *e;
             long refs = strtol(col[2], &e, 10);
-            rva = find_string_rva(col[3], (e != col[2] && refs > 0) ? (int)refs : -1, used, nUsed);
+            int field = strncmp(col[1], "inplace", 7) == 0 ? atoi(col[1] + 7) : 0;
+            rva = find_string_rva(col[3], (e != col[2] && refs > 0) ? (int)refs : -1, field, used, nUsed);
             if (!rva)
             {
                 jp_log("exe_tsv line %d: English text not found in this exe (%s), skipped\n", lineno, col[0]);
@@ -1608,6 +1636,16 @@ bad:
     return NULL;
 }
 
+// Index of rel in a list of relative paths, or -1.
+static int rel_index(char (*list)[MAX_PATH], int n, const char *rel)
+{
+    int k;
+    for (k = 0; k < n; k++)
+        if (_stricmp(list[k], rel) == 0)
+            return k;
+    return -1;
+}
+
 // Skip over the ops of one entry (to reach the next entry).
 static const BYTE *skip_ops(const BYTE *p, DWORD count)
 {
@@ -1631,6 +1669,9 @@ static void prepare_redirects(const char *gameDir, const char *dataDir)
     DWORD stampsLen = 0;
     FILE *out;
     int made = 0, reused = 0, already = 0, mismatch = 0;
+    // files done (redirected or already Japanese) and files whose entries did not fit so far
+    char (*settled)[MAX_PATH] = NULL, (*failed)[MAX_PATH] = NULL;
+    int nSettled = 0, nFailed = 0;
 
     _snprintf(path, sizeof path, "%s\\jp_patch.bin", dataDir);
     patch = read_all(path, &size);
@@ -1649,6 +1690,15 @@ static void prepare_redirects(const char *gameDir, const char *dataDir)
     lower_path(g_gameDirLower);
     g_gameDirLen = (int)strlen(g_gameDirLower);
     g_redir = (Redirect *)calloc(MAX_REDIRECTS, sizeof(Redirect));
+    settled = calloc(MAX_REDIRECTS, MAX_PATH);
+    failed = calloc(MAX_REDIRECTS, MAX_PATH);
+    if (!g_redir || !settled || !failed)
+    {
+        free(settled);
+        free(failed);
+        free(patch);
+        return;
+    }
 
     // A stamp line per cached file: "rel <TAB> original size <TAB> original mtime <TAB> patch stamp".
     // A cached file is reused while the original and the patch file are unchanged.
@@ -1695,9 +1745,14 @@ static void prepare_redirects(const char *gameDir, const char *dataDir)
         _snprintf(cache, sizeof cache, "%s\\cache\\%s", dataDir, rel);
         if (!GetFileAttributesExA(target, GetFileExInfoStandard, &fa))
             continue;
-        _snprintf(line, sizeof line, "\n%s\t%lu\t%lu.%lu\t%lu.%lu\n", rel, fa.nFileSizeLow,
+        // A file can have several entries, one per known original (Steam and GOG builds
+        // differ in a few scripts): the first entry that fits the original is used.
+        if (rel_index(settled, nSettled, rel) >= 0)
+            continue;
+        // the entry number tells the entries of one file apart in the stamp file
+        _snprintf(line, sizeof line, "\n%s\t%lu\t%lu.%lu\t%lu.%lu\t%lu\n", rel, fa.nFileSizeLow,
                   fa.ftLastWriteTime.dwHighDateTime, fa.ftLastWriteTime.dwLowDateTime,
-                  pa.ftLastWriteTime.dwHighDateTime, pa.ftLastWriteTime.dwLowDateTime);
+                  pa.ftLastWriteTime.dwHighDateTime, pa.ftLastWriteTime.dwLowDateTime, i);
         if (stamps && strstr(stamps, line) && GetFileAttributesExA(cache, GetFileExInfoStandard, &fa) &&
             fa.nFileSizeLow == dstLen)
         {
@@ -1713,6 +1768,8 @@ static void prepare_redirects(const char *gameDir, const char *dataDir)
             if (olen == dstLen && memcmp(h, dstHash, 32) == 0)
             {
                 already++; // the game file is already the Japanese one
+                if (nSettled < MAX_REDIRECTS)
+                    lstrcpynA(settled[nSettled++], rel, MAX_PATH);
                 free(orig);
                 continue;
             }
@@ -1722,8 +1779,9 @@ static void prepare_redirects(const char *gameDir, const char *dataDir)
                 sha256(res, dstLen, h);
             if (!res || memcmp(h, dstHash, 32) != 0)
             {
-                if (mismatch++ < 10)
-                    jp_log("not translated (the original differs): %s\n", rel);
+                // maybe a later entry of this file fits: decided after the loop
+                if (rel_index(failed, nFailed, rel) < 0 && nFailed < MAX_REDIRECTS)
+                    lstrcpynA(failed[nFailed++], rel, MAX_PATH);
                 free(orig);
                 free(res);
                 continue;
@@ -1753,9 +1811,16 @@ static void prepare_redirects(const char *gameDir, const char *dataDir)
         lower_path(g_redir[g_redirCount].rel);
         lstrcpynA(g_redir[g_redirCount].cache, cache, MAX_PATH);
         g_redirCount++;
+        if (nSettled < MAX_REDIRECTS)
+            lstrcpynA(settled[nSettled++], rel, MAX_PATH);
     }
     if (out)
         fclose(out);
+    for (i = 0; i < (DWORD)nFailed; i++)
+        if (rel_index(settled, nSettled, failed[i]) < 0 && mismatch++ < 10)
+            jp_log("not translated (the original differs): %s\n", failed[i]);
+    free(settled);
+    free(failed);
     free(stamps);
     free(patch);
     jp_log("data files: %d translated (%d built, %d cached), %d already Japanese, %d left as they are\n",

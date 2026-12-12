@@ -1,10 +1,14 @@
 """Build the distributable patch file (no original game data inside).
 
 usage:
-    python -I make_patch.py ORIGINAL_ROOT PATCHED_ROOT OUT_FILE
+    python -I make_patch.py ORIGINAL_ROOT PATCHED_ROOT OUT_FILE [ORIGINAL_ROOT2 PATCHED_ROOT2 ...]
 
 ORIGINAL_ROOT and PATCHED_ROOT are game folders (the folder with Avadon.exe).
 Every file under "Avadon Files" that differs between the two becomes one entry.
+More pairs add entries for other builds of the game (the GOG build has a few scripts
+that differ from the Steam build): a file gets one more entry when its original in that
+pair is not one of the originals already covered. The DLL uses the entry whose original
+matches the player's file.
 
 Format (little endian):
     b"AJPATCH1", u32 file_count
@@ -98,34 +102,40 @@ def encode(path, src, dst, ops):
 
 
 def main(argv):
-    if len(argv) != 3:
+    if len(argv) < 3 or len(argv) % 2 == 0:
         print(__doc__)
         return 2
-    orig, patched, out = argv
-    entries, stats = [], {'files': 0, 'insert': 0, 'add': 0}
-    base = os.path.join(patched, 'Avadon Files')
-    for dirpath, _, files in os.walk(base):
-        for fn in sorted(files):
-            pf = os.path.join(dirpath, fn)
-            rel = os.path.relpath(pf, patched).replace('\\', '/')
-            of = os.path.join(orig, rel)
-            if not os.path.exists(of):
-                continue
-            src, dst = open(of, 'rb').read(), open(pf, 'rb').read()
-            if src == dst:
-                continue
-            ops = add_ops(src, dst) if fn.lower().endswith(IMAGE_EXT) else delta_ops(src, dst)
-            if apply(src, ops) != dst:
-                raise SystemExit('self-check failed: ' + rel)
-            entries.append(encode(rel, src, dst, ops))
-            stats['files'] += 1
-            stats['insert'] += sum(len(o[1]) for o in ops if o[0] == 2)
-            stats['add'] += sum(len(o[2]) for o in ops if o[0] == 3)
+    pairs = [(argv[0], argv[1])] + [(argv[i], argv[i + 1]) for i in range(3, len(argv), 2)]
+    out = argv[2]
+    entries, stats = [], {'files': 0, 'insert': 0, 'add': 0, 'extra': 0}
+    covered = set()  # (path, SHA-256 of the original)
+    for n, (orig, patched) in enumerate(pairs):
+        base = os.path.join(patched, 'Avadon Files')
+        for dirpath, _, files in os.walk(base):
+            for fn in sorted(files):
+                pf = os.path.join(dirpath, fn)
+                rel = os.path.relpath(pf, patched).replace('\\', '/')
+                of = os.path.join(orig, rel)
+                if not os.path.exists(of):
+                    continue
+                src, dst = open(of, 'rb').read(), open(pf, 'rb').read()
+                key = (rel.lower(), hashlib.sha256(src).digest())
+                if src == dst or key in covered:
+                    continue
+                covered.add(key)
+                ops = add_ops(src, dst) if fn.lower().endswith(IMAGE_EXT) else delta_ops(src, dst)
+                if apply(src, ops) != dst:
+                    raise SystemExit('self-check failed: ' + rel)
+                entries.append(encode(rel, src, dst, ops))
+                stats['files'] += 1
+                stats['extra'] += n > 0
+                stats['insert'] += sum(len(o[1]) for o in ops if o[0] == 2)
+                stats['add'] += sum(len(o[2]) for o in ops if o[0] == 3)
     with open(out, 'wb') as f:
         f.write(b'AJPATCH1' + struct.pack('<I', len(entries)))
         for e in entries:
             f.write(e)
-    print('files %(files)d, inserted %(insert)d bytes, image delta %(add)d bytes' % stats,
+    print('entries %(files)d (%(extra)d for other builds), inserted %(insert)d bytes, image delta %(add)d bytes' % stats,
           '->', out, os.path.getsize(out), 'bytes')
     return 0
 
